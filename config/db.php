@@ -4,10 +4,29 @@
  * Sesuai Standar XAMPP Apache & PRD KopiKita Bagian 7.1
  */
 
-$host     = 'localhost';
-$dbname   = 'kopikita';
-$user     = 'root';
-$password = '';
+/**
+ * Memuat file .env (jika ada) ke dalam $_ENV. Tanpa .env, nilai default XAMPP dipakai.
+ */
+function loadEnv(string $path): void {
+    if (!is_readable($path)) {
+        return;
+    }
+    foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) {
+            continue;
+        }
+        [$key, $value] = explode('=', $line, 2);
+        $_ENV[trim($key)] = trim(trim($value), "\"'");
+    }
+}
+
+loadEnv(__DIR__ . '/../.env');
+
+$host     = $_ENV['DB_HOST'] ?? 'localhost';
+$dbname   = $_ENV['DB_NAME'] ?? 'kopikita';
+$user     = $_ENV['DB_USER'] ?? 'root';
+$password = $_ENV['DB_PASS'] ?? '';
 
 try {
     $dsn = "mysql:host={$host};dbname={$dbname};charset=utf8mb4";
